@@ -1,0 +1,277 @@
+{
+  "total_rows": 32561,
+  "clean_rows": 30139,
+  "dropped_rows": 2422,
+  "columns": 15,
+  "income_leq50k": 22633,
+  "income_gt50k": 7506,
+  "pct_gt50k": 24.9,
+  "avg_age": 38.4,
+  "avg_hours": 40.9,
+  "top_occupation": "Prof-specialty",
+  "top_education": "HS-grad",
+  "num_stats": {
+    "age": {
+      "count": 30139.0,
+      "mean": 38.44,
+      "std": 13.13,
+      "min": 17.0,
+      "25%": 28.0,
+      "50%": 37.0,
+      "75%": 47.0,
+      "max": 90.0
+    },
+    "fnlwgt": {
+      "count": 30139.0,
+      "mean": 189795.03,
+      "std": 105658.62,
+      "min": 13769.0,
+      "25%": 117627.5,
+      "50%": 178417.0,
+      "75%": 237604.5,
+      "max": 1484705.0
+    },
+    "education.num": {
+      "count": 30139.0,
+      "mean": 10.12,
+      "std": 2.55,
+      "min": 1.0,
+      "25%": 9.0,
+      "50%": 10.0,
+      "75%": 13.0,
+      "max": 16.0
+    },
+    "capital.gain": {
+      "count": 30139.0,
+      "mean": 1092.84,
+      "std": 7409.11,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 99999.0
+    },
+    "capital.loss": {
+      "count": 30139.0,
+      "mean": 88.44,
+      "std": 404.45,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 4356.0
+    },
+    "hours.per.week": {
+      "count": 30139.0,
+      "mean": 40.93,
+      "std": 11.98,
+      "min": 1.0,
+      "25%": 40.0,
+      "50%": 40.0,
+      "75%": 45.0,
+      "max": 99.0
+    }
+  },
+  "missing_cols": {
+    "workclass": 1836,
+    "occupation": 1843,
+    "native.country": 583
+  },
+  "cleaning_log": [
+    {
+      "step": "A",
+      "issue": "Leading / trailing whitespace in text columns",
+      "before": 0,
+      "after": 0,
+      "removed": 0,
+      "action": "Stripped whitespace from all string columns",
+      "status": "clean"
+    },
+    {
+      "step": "B",
+      "issue": "\"?\" used as placeholder for missing values",
+      "before": 4262,
+      "after": 0,
+      "removed": 0,
+      "action": "Replaced \"?\" with NaN in 3 columns: workclass (1,836), occupation (1,843), native.country (583)",
+      "status": "fixed",
+      "per_col": {
+        "workclass": 1836,
+        "occupation": 1843,
+        "native.country": 583
+      }
+    },
+    {
+      "step": "C",
+      "issue": "Rows with missing values (from \"?\" columns)",
+      "before": 32561,
+      "after": 30162,
+      "removed": 2399,
+      "action": "Dropped 2,399 rows that contained at least one missing value",
+      "status": "fixed"
+    },
+    {
+      "step": "D",
+      "issue": "Exact duplicate rows",
+      "before": 30162,
+      "after": 30139,
+      "removed": 23,
+      "action": "Removed 23 exact duplicate rows (kept first occurrence)",
+      "status": "fixed"
+    },
+    {
+      "step": "E",
+      "issue": "Out-of-range numeric values",
+      "before": 0,
+      "after": 0,
+      "removed": 0,
+      "action": "Validated age, hours, capital gains/losses, education.num \u2014 all within expected bounds",
+      "status": "clean"
+    }
+  ],
+  "raw_rows": 32561,
+  "dropped_missing": 2399,
+  "dropped_dupes": 23,
+  "rows_after_drop": 30162,
+  "dist_stats": {
+    "age": {
+      "skew": 0.53,
+      "mean": 38.44,
+      "median": 37.0,
+      "std": 13.13,
+      "min": 17.0,
+      "max": 90.0,
+      "pct_zero": 0.0
+    },
+    "fnlwgt": {
+      "skew": 1.46,
+      "mean": 189795.03,
+      "median": 178417.0,
+      "std": 105658.62,
+      "min": 13769.0,
+      "max": 1484705.0,
+      "pct_zero": 0.0
+    },
+    "education.num": {
+      "skew": -0.3,
+      "mean": 10.12,
+      "median": 10.0,
+      "std": 2.55,
+      "min": 1.0,
+      "max": 16.0,
+      "pct_zero": 0.0
+    },
+    "capital.gain": {
+      "skew": 11.9,
+      "mean": 1092.84,
+      "median": 0.0,
+      "std": 7409.11,
+      "min": 0.0,
+      "max": 99999.0,
+      "pct_zero": 91.6
+    },
+    "capital.loss": {
+      "skew": 4.52,
+      "mean": 88.44,
+      "median": 0.0,
+      "std": 404.45,
+      "min": 0.0,
+      "max": 4356.0,
+      "pct_zero": 95.3
+    },
+    "hours.per.week": {
+      "skew": 0.33,
+      "mean": 40.93,
+      "median": 40.0,
+      "std": 11.98,
+      "min": 1.0,
+      "max": 99.0,
+      "pct_zero": 0.0
+    }
+  },
+  "corr_stats": {
+    "num_corr_matrix": {
+      "age": {
+        "age": 1.0,
+        "fnlwgt": -0.08,
+        "education.num": 0.04,
+        "capital.gain": 0.08,
+        "capital.loss": 0.06,
+        "hours.per.week": 0.1,
+        "income_bin": 0.24
+      },
+      "fnlwgt": {
+        "age": -0.08,
+        "fnlwgt": 1.0,
+        "education.num": -0.05,
+        "capital.gain": 0.0,
+        "capital.loss": -0.01,
+        "hours.per.week": -0.02,
+        "income_bin": -0.01
+      },
+      "education.num": {
+        "age": 0.04,
+        "fnlwgt": -0.05,
+        "education.num": 1.0,
+        "capital.gain": 0.12,
+        "capital.loss": 0.08,
+        "hours.per.week": 0.15,
+        "income_bin": 0.34
+      },
+      "capital.gain": {
+        "age": 0.08,
+        "fnlwgt": 0.0,
+        "education.num": 0.12,
+        "capital.gain": 1.0,
+        "capital.loss": -0.03,
+        "hours.per.week": 0.08,
+        "income_bin": 0.22
+      },
+      "capital.loss": {
+        "age": 0.06,
+        "fnlwgt": -0.01,
+        "education.num": 0.08,
+        "capital.gain": -0.03,
+        "capital.loss": 1.0,
+        "hours.per.week": 0.05,
+        "income_bin": 0.15
+      },
+      "hours.per.week": {
+        "age": 0.1,
+        "fnlwgt": -0.02,
+        "education.num": 0.15,
+        "capital.gain": 0.08,
+        "capital.loss": 0.05,
+        "hours.per.week": 1.0,
+        "income_bin": 0.23
+      },
+      "income_bin": {
+        "age": 0.24,
+        "fnlwgt": -0.01,
+        "education.num": 0.34,
+        "capital.gain": 0.22,
+        "capital.loss": 0.15,
+        "hours.per.week": 0.23,
+        "income_bin": 1.0
+      }
+    },
+    "corr_vs_income": {
+      "fnlwgt": -0.009,
+      "capital.loss": 0.15,
+      "capital.gain": 0.2212,
+      "hours.per.week": 0.2294,
+      "age": 0.242,
+      "education.num": 0.3354
+    },
+    "cramers_v_income": {
+      "workclass": 0.16,
+      "education": 0.37,
+      "marital.status": 0.45,
+      "occupation": 0.35,
+      "relationship": 0.45,
+      "race": 0.1,
+      "sex": 0.22,
+      "native.country": 0.1
+    }
+  }
+}

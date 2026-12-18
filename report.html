@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adult Income Dataset — Analysis Report</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    background: #f7f8fa;
+    color: #1f2328;
+  }
+  .page { max-width: 1300px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  /* ── Three-column layout ───────────────────────────────────────────────── */
+  .layout-wrap {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .main-content { flex: 1; min-width: 0; }
+  .right-panel {
+    width: 240px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 24px;
+  }
+
+  /* ── Left nav panel ────────────────────────────────────────────────────── */
+  .left-nav {
+    width: 200px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 24px;
+    align-self: flex-start;
+  }
+  .left-nav-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .left-nav-head {
+    background: #1f2328;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: 9px 14px;
+  }
+  .left-nav-list {
+    list-style: none;
+    padding: 6px 0;
+  }
+  .left-nav-list li a {
+    display: block;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    color: #57606a;
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: background .15s, color .15s, border-color .15s;
+    line-height: 1.4;
+  }
+  .left-nav-list li a:hover {
+    background: #f7f8fa;
+    color: #1f2328;
+    border-left-color: #3b82d4;
+  }
+  .left-nav-list li a .nav-num {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    color: #3b82d4;
+    margin-right: 5px;
+    min-width: 16px;
+  }
+  .left-nav-list li + li { border-top: 1px solid #f0f1f3; }
+
+  @media (max-width: 900px) {
+    .left-nav { display: none; }
+  }
+
+  /* ── Right panel card ──────────────────────────────────────────────────── */
+  .rp-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .rp-card-head {
+    background: #3b82d4;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 9px 14px;
+  }
+  .rp-card-head.purple { background: #7c5cd8; }
+  .rp-card-body { padding: 12px 14px; }
+  .rp-row {
+    display: flex;
+    flex-direction: column;
+    padding: 7px 0;
+    border-bottom: 1px solid #f0f1f3;
+  }
+  .rp-row:last-child { border-bottom: none; }
+  .rp-label { font-size: 10.5px; color: #57606a; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 1px; }
+  .rp-value { font-size: 13px; color: #1f2328; font-weight: 500; line-height: 1.4; }
+  .rp-value a { color: #3b82d4; text-decoration: none; word-break: break-all; }
+  .rp-value a:hover { text-decoration: underline; }
+
+  @media (max-width: 760px) {
+    .layout-wrap { flex-direction: column; }
+    .right-panel { width: 100%; position: static; }
+  }
+
+  /* Header */
+  .header { margin-bottom: 32px; border-bottom: 2px solid #e5e7eb; padding-bottom: 20px; }
+  .header h1 { font-size: 22px; font-weight: 700; color: #1f2328; }
+  .header p  { color: #57606a; margin-top: 4px; font-size: 13px; }
+
+  /* Section titles */
+  h2 { font-size: 16px; font-weight: 700; color: #1f2328; margin: 36px 0 14px; border-left: 4px solid #3b82d4; padding-left: 10px; }
+  h3 { font-size: 13px; font-weight: 600; color: #57606a; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .04em; }
+
+  /* KPI cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .kpi {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .kpi .val { font-size: 26px; font-weight: 700; color: #3b82d4; line-height: 1.1; }
+  .kpi .lbl { font-size: 12px; color: #57606a; margin-top: 4px; }
+
+  /* Data quality */
+  .dq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .dq-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .dq-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .dq-dot.ok   { background: #10b981; }
+  .dq-dot.warn { background: #f59e0b; }
+  .dq-text .dq-num  { font-weight: 700; font-size: 15px; }
+  .dq-text .dq-desc { font-size: 12px; color: #57606a; }
+
+  /* Stats table */
+  .tbl-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid #e5e7eb; font-size: 13px; }
+  thead th { background: #f7f8fa; padding: 10px 14px; text-align: right; font-weight: 600; color: #57606a; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+  thead th:first-child { text-align: left; }
+  tbody td { padding: 9px 14px; text-align: right; border-bottom: 1px solid #f0f1f3; }
+  tbody td:first-child { text-align: left; font-weight: 600; color: #1f2328; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #f7f8fa; }
+
+  /* Charts */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .chart-grid.single { grid-template-columns: 1fr; }
+  .chart-box {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .chart-box img { width: 100%; height: auto; display: block; border-radius: 4px; }
+  .chart-box .caption { font-size: 12px; color: #57606a; margin-top: 10px; }
+
+  /* Insights */
+  .insight-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .insight-list li {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #7c5cd8;
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+  }
+  .insight-list li strong { color: #3b82d4; }
+
+  /* Footer */
+  .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 12px; color: #57606a; }
+
+  /* ── AI Assist section ──────────────────────────────────────────────────── */
+  .ai-wrap {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .ai-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    background: #1f2328;
+    color: #fff;
+  }
+  .ai-header-icon {
+    width: 28px; height: 28px;
+    background: #3b82d4;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .ai-header-title { font-size: 14px; font-weight: 700; }
+  .ai-header-sub   { font-size: 11px; color: #9ca3af; margin-top: 1px; }
+  .ai-key-row {
+    display: flex; gap: 8px; align-items: center;
+    padding: 12px 16px;
+    background: #f7f8fa;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .ai-key-row label { font-size: 12px; font-weight: 600; color: #57606a; white-space: nowrap; }
+  .ai-key-input {
+    flex: 1;
+    font-size: 12.5px;
+    padding: 6px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    outline: none;
+    background: #fff;
+    color: #1f2328;
+    font-family: monospace;
+  }
+  .ai-key-input:focus { border-color: #3b82d4; }
+  .ai-key-toggle {
+    font-size: 11.5px; padding: 6px 10px;
+    border: 1px solid #e5e7eb; border-radius: 6px;
+    background: #fff; color: #57606a; cursor: pointer; white-space: nowrap;
+  }
+  .ai-key-toggle:hover { background: #f0f1f3; }
+  .ai-messages {
+    height: 320px;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f7f8fa;
+  }
+  .ai-msg {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .ai-msg.user {
+    align-self: flex-end;
+    background: #3b82d4;
+    color: #fff;
+    border-bottom-right-radius: 3px;
+  }
+  .ai-msg.assistant {
+    align-self: flex-start;
+    background: #fff;
+    color: #1f2328;
+    border: 1px solid #e5e7eb;
+    border-bottom-left-radius: 3px;
+  }
+  .ai-msg.system-msg {
+    align-self: center;
+    background: transparent;
+    color: #9ca3af;
+    font-size: 11.5px;
+    font-style: italic;
+    border: none; padding: 0;
+  }
+  .ai-msg.error-msg {
+    align-self: flex-start;
+    background: #fff1f2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    font-size: 12.5px;
+  }
+  .ai-typing {
+    align-self: flex-start;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    border-bottom-left-radius: 3px;
+    padding: 10px 14px;
+    display: none;
+    gap: 4px;
+    align-items: center;
+  }
+  .ai-typing span {
+    width: 7px; height: 7px;
+    background: #9ca3af;
+    border-radius: 50%;
+    display: inline-block;
+    animation: ai-bounce 1.2s infinite;
+  }
+  .ai-typing span:nth-child(2) { animation-delay: .2s; }
+  .ai-typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes ai-bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40%           { transform: translateY(-5px); }
+  }
+  .ai-input-row {
+    display: flex; gap: 8px; align-items: flex-end;
+    padding: 12px 16px;
+    border-top: 1px solid #e5e7eb;
+    background: #fff;
+  }
+  .ai-textarea {
+    flex: 1; resize: none;
+    font-size: 13px; line-height: 1.5;
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    outline: none;
+    font-family: inherit;
+    color: #1f2328;
+    min-height: 40px; max-height: 120px;
+  }
+  .ai-textarea:focus { border-color: #3b82d4; }
+  .ai-send-btn {
+    padding: 8px 18px;
+    background: #3b82d4;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    height: 40px;
+  }
+  .ai-send-btn:hover   { background: #2563eb; }
+  .ai-send-btn:disabled{ background: #93c5fd; cursor: not-allowed; }
+  .ai-suggestions {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    padding: 10px 16px 0;
+    background: #fff;
+    border-top: 1px solid #f0f1f3;
+  }
+  .ai-suggestion-chip {
+    font-size: 11.5px; padding: 4px 10px;
+    border: 1px solid #e5e7eb; border-radius: 20px;
+    background: #f7f8fa; color: #57606a;
+    cursor: pointer;
+  }
+  .ai-suggestion-chip:hover { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
+  .ai-footer-note {
+    padding: 8px 16px 12px;
+    font-size: 11px; color: #9ca3af;
+    background: #fff;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .chart-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── About Data section ───────────────────────────────────────────────────── */
+  .about-desc {
+    font-size: 13.5px;
+    color: #57606a;
+    margin-bottom: 20px;
+    line-height: 1.7;
+    max-width: 820px;
+  }
+
+  /* Legend pills */
+  .col-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #57606a;
+  }
+  .legend-swatch {
+    width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0;
+  }
+  .sw-num  { background: #dbeafe; border: 1.5px solid #3b82d4; }
+  .sw-cat  { background: #ede9fe; border: 1.5px solid #7c5cd8; }
+  .sw-uniq { background: #fef9c3; border: 1.5px solid #ca8a04; }
+  .sw-tgt  { background: #dcfce7; border: 1.5px solid #10b981; }
+
+  /* Data preview table */
+  .data-tbl-outer {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .data-tbl-scroll {
+    overflow-x: auto;
+  }
+  .data-tbl-scroll table {
+    border-radius: 0;
+    border: none;
+    min-width: 900px;
+  }
+  .data-tbl-scroll thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .data-tbl-scroll thead th {
+    text-align: left;
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  /* Column type header colours */
+  .data-tbl-scroll thead th.th-num  { background: #dbeafe; color: #1d4ed8; border-bottom: 2px solid #3b82d4; }
+  .data-tbl-scroll thead th.th-cat  { background: #ede9fe; color: #5b21b6; border-bottom: 2px solid #7c5cd8; }
+  .data-tbl-scroll thead th.th-uniq { background: #fef9c3; color: #92400e; border-bottom: 2px solid #ca8a04; }
+  .data-tbl-scroll thead th.th-tgt  { background: #dcfce7; color: #065f46; border-bottom: 2px solid #10b981; }
+  /* Body cell stripe tints */
+  .data-tbl-scroll tbody td { font-size: 12.5px; padding: 8px 12px; white-space: nowrap; border-bottom: 1px solid #f0f1f3; text-align: left; font-weight: normal; color: #1f2328; }
+  .data-tbl-scroll tbody td.td-num  { background: #f0f7ff; }
+  .data-tbl-scroll tbody td.td-cat  { background: #f5f3ff; }
+  .data-tbl-scroll tbody td.td-uniq { background: #fefce8; }
+  .data-tbl-scroll tbody td.td-tgt  { background: #f0fdf4; font-weight: 600; }
+  .data-tbl-scroll tbody tr:hover td { filter: brightness(0.97); }
+
+  /* Fixed height: exactly 7 data rows, then scroll. Each row ~37px + header ~39px */
+  .data-tbl-body-wrap {
+    max-height: 259px; /* 7 × 37px */
+    overflow-y: auto;
+  }
+
+  /* Column description grid */
+  .col-desc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .col-desc-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    padding: 10px 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .col-type-badge {
+    flex-shrink: 0;
+    margin-top: 2px;
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .badge-num  { background: #3b82d4; }
+  .badge-cat  { background: #7c5cd8; }
+  .badge-uniq { background: #ca8a04; }
+  .badge-tgt  { background: #10b981; }
+  .col-desc-name { font-size: 12px; font-weight: 700; color: #1f2328; }
+  .col-desc-text { font-size: 11.5px; color: #57606a; margin-top: 1px; line-height: 1.5; }
+
+  /* ── Data Cleaning section ───────────────────────────────────────────────── */
+  .cleaning-intro {
+    font-size: 13.5px; color: #57606a; margin-bottom: 20px; line-height: 1.7;
+  }
+  /* Step cards grid */
+  .cleaning-steps {
+    display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;
+  }
+  .cleaning-step {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 14px 18px; display: grid;
+    grid-template-columns: 36px 1fr auto; align-items: start; gap: 14px;
+  }
+  .step-badge {
+    width: 32px; height: 32px; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+  .step-badge.ok   { background: #dcfce7; color: #15803d; }
+  .step-badge.fixed { background: #fee2e2; color: #b91c1c; }
+  .step-title { font-size: 13.5px; font-weight: 700; color: #1f2328; margin-bottom: 3px; }
+  .step-action { font-size: 12.5px; color: #57606a; line-height: 1.5; }
+  .step-pill {
+    white-space: nowrap; font-size: 11.5px; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px;
+    align-self: start; margin-top: 3px;
+  }
+  .step-pill.ok    { background: #dcfce7; color: #15803d; }
+  .step-pill.fixed { background: #fee2e2; color: #b91c1c; }
+  /* Before/After summary bar */
+  .clean-summary-bar {
+    display: flex; gap: 0; border: 1px solid #e5e7eb; border-radius: 8px;
+    overflow: hidden; margin-bottom: 24px;
+  }
+  .csb-cell {
+    flex: 1; padding: 14px 18px; background: #fff; text-align: center;
+    border-right: 1px solid #e5e7eb;
+  }
+  .csb-cell:last-child { border-right: none; }
+  .csb-val  { font-size: 24px; font-weight: 700; line-height: 1.1; }
+  .csb-lbl  { font-size: 11.5px; color: #57606a; margin-top: 3px; }
+  .csb-val.raw  { color: #3b82d4; }
+  .csb-val.lost { color: #e05c5c; }
+  .csb-val.clean{ color: #10b981; }
+  /* Missing column table */
+  .miss-tbl-wrap { margin-bottom: 24px; }
+  .miss-tbl-wrap table { font-size: 13px; }
+
+  /* ── Data Distribution section ───────────────────────────────────────────── */
+  .dist-intro { font-size: 13.5px; color: #57606a; margin-bottom: 22px; line-height: 1.7; }
+
+  /* Subsection label */
+  .dist-subhead {
+    font-size: 13px; font-weight: 700; color: #1f2328;
+    margin: 28px 0 12px; padding-bottom: 6px;
+    border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 8px;
+  }
+  .dist-subhead .sub-pill {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+  }
+  .sub-pill.num  { background: #dbeafe; color: #1d4ed8; }
+  .sub-pill.cat  { background: #ede9fe; color: #5b21b6; }
+
+  /* Stat tag strip under each chart */
+  .dist-tags {
+    display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px;
+  }
+  .dist-tag {
+    font-size: 11.5px; background: #f7f8fa; border: 1px solid #e5e7eb;
+    border-radius: 4px; padding: 3px 9px; color: #57606a;
+  }
+  .dist-tag strong { color: #1f2328; }
+  .dist-tag.skew-high  { border-color: #fca5a5; background: #fff1f2; color: #b91c1c; }
+  .dist-tag.skew-low   { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+  .dist-tag.skew-mid   { border-color: #fed7aa; background: #fff7ed; color: #c2410c; }
+
+  /* Full-width chart row */
+  .chart-grid.full { grid-template-columns: 1fr; }
+
+  /* ── Data Correlation section ────────────────────────────────────────────── */
+  .corr-intro { font-size: 13.5px; color: #57606a; margin-bottom: 22px; line-height: 1.7; }
+
+  /* Strength scale legend */
+  .corr-legend {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; align-items: center;
+  }
+  .corr-legend-label { font-size: 12px; font-weight: 600; color: #1f2328; margin-right: 4px; }
+  .corr-pill {
+    font-size: 11.5px; padding: 3px 10px; border-radius: 20px; font-weight: 600;
+  }
+  .cp-strong  { background: #dcfce7; color: #15803d; }
+  .cp-moderate{ background: #fef9c3; color: #92400e; }
+  .cp-weak    { background: #f1f5f9; color: #475569; }
+  .cp-neg     { background: #fff1f2; color: #b91c1c; }
+
+  /* Insight rows table under charts */
+  .corr-insight-tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; }
+  .corr-insight-tbl th {
+    background: #f7f8fa; padding: 8px 12px; text-align: left;
+    font-weight: 600; color: #57606a; border-bottom: 1px solid #e5e7eb;
+  }
+  .corr-insight-tbl td { padding: 8px 12px; border-bottom: 1px solid #f0f1f3; }
+  .corr-insight-tbl tr:last-child td { border-bottom: none; }
+  .corr-insight-tbl tr:hover td { background: #f7f8fa; }
+  .corr-bar-cell { width: 120px; }
+  .corr-bar-wrap { background: #e5e7eb; border-radius: 4px; height: 8px; overflow: hidden; }
+  .corr-bar-fill { height: 8px; border-radius: 4px; }
+  .fill-pos { background: #3b82d4; }
+  .fill-neg { background: #e05c5c; }
+  .corr-r   { font-weight: 700; font-family: monospace; }
+  .corr-r.strong   { color: #15803d; }
+  .corr-r.moderate { color: #92400e; }
+  .corr-r.weak     { color: #64748b; }
+  .corr-r.neg      { color: #b91c1c; }
+
+  /* ── KPI section ───────────────────────────────────────────────────────── */
+  .kpi-section-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-card.kc-blue::before   { background: #3b82d4; }
+  .kpi-card.kc-green::before  { background: #10b981; }
+  .kpi-card.kc-purple::before { background: #7c5cd8; }
+  .kpi-card.kc-amber::before  { background: #f59e0b; }
+  .kpi-card.kc-slate::before  { background: #64748b; }
+  .kpi-big-val { font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .kpi-big-val.kc-blue   { color: #3b82d4; }
+  .kpi-big-val.kc-green  { color: #10b981; }
+  .kpi-big-val.kc-purple { color: #7c5cd8; }
+  .kpi-big-val.kc-amber  { color: #d97706; }
+  .kpi-big-val.kc-slate  { color: #64748b; }
+  .kpi-card-label { font-size: 12px; font-weight: 600; color: #57606a; margin-top: 2px; }
+  .kpi-card-sub   { font-size: 11px; color: #9ca3af; margin-top: 1px; }
+  .kpi-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 11px; font-weight: 600;
+    margin-top: 6px; padding: 2px 7px;
+    border-radius: 20px; width: fit-content;
+  }
+  .kpi-badge.pos { background: #dcfce7; color: #15803d; }
+  .kpi-badge.neg { background: #fff1f2; color: #b91c1c; }
+  .kpi-badge.neu { background: #f1f5f9; color: #475569; }
+  .kpi-bar-row {
+    display: flex; gap: 0;
+    border: 1px solid #e5e7eb; border-radius: 8px;
+    overflow: hidden; margin-bottom: 4px;
+  }
+  .kpi-bar-cell {
+    flex: 1; padding: 12px 10px;
+    background: #fff; text-align: center;
+    border-right: 1px solid #e5e7eb;
+  }
+  .kpi-bar-cell:last-child { border-right: none; }
+  .kpi-bar-val { font-size: 20px; font-weight: 700; line-height: 1.1; }
+  .kpi-bar-lbl { font-size: 11px; color: #57606a; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>Adult Income Dataset &mdash; Analysis Report</h1>
+    <p>US Census data &nbsp;|&nbsp; 15 variables &nbsp;|&nbsp; Predicting whether a person earns &gt;$50K/year &nbsp;|&nbsp; Analysed with Python + pandas + matplotlib</p>
+  </div>
+
+  <!-- Three-column layout wrapper -->
+  <div class="layout-wrap">
+
+    <!-- ── Left navigation panel ───────────────────────────────────────── -->
+    <nav class="left-nav">
+      <div class="left-nav-card">
+        <div class="left-nav-head">Contents</div>
+        <ul class="left-nav-list">
+          <li><a href="#sec-about"><span class="nav-num">00</span>About Data</a></li>
+          <li><a href="#sec-cleaning"><span class="nav-num">01</span>Data Cleaning</a></li>
+          <li><a href="#sec-distribution"><span class="nav-num">02</span>Distribution</a></li>
+          <li><a href="#sec-correlation"><span class="nav-num">03</span>Correlation</a></li>
+          <li><a href="#sec-kpi"><span class="nav-num">★</span>KPIs</a></li>
+          <li><a href="#sec-overview"><span class="nav-num">1</span>Dataset Overview</a></li>
+          <li><a href="#sec-quality"><span class="nav-num">2</span>Data Quality</a></li>
+          <li><a href="#sec-stats"><span class="nav-num">3</span>Descriptive Stats</a></li>
+          <li><a href="#sec-income"><span class="nav-num">4</span>Income Dist.</a></li>
+          <li><a href="#sec-education"><span class="nav-num">5</span>Education &amp; Occ.</a></li>
+          <li><a href="#sec-gender"><span class="nav-num">6</span>Gender &amp; Hours</a></li>
+          <li><a href="#sec-workclass"><span class="nav-num">7</span>Work Class &amp; Race</a></li>
+          <li><a href="#sec-insights"><span class="nav-num">8</span>Key Insights</a></li>
+          <li><a href="#sec-ai"><span class="nav-num">AI</span>AI Assist</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- ── Main content (centre) ───────────────────────────────────────── -->
+    <div class="main-content">
+
+  <!-- 0. About Data -->
+  <h2 id="sec-about">About Data</h2>
+  <p class="about-desc">
+    The <strong>Adult Income Dataset</strong> (also known as the <em>Census Income</em> dataset) was extracted from the
+    1994 US Census Bureau database by Barry Becker. It contains <strong>32,561 records</strong> describing demographic
+    and socioeconomic attributes of individuals — including age, education, occupation, and working hours — alongside a
+    binary target variable indicating whether a person's annual income exceeds <strong>$50,000</strong>.
+    The dataset is widely used as a benchmark for binary classification tasks in machine learning.
+    After removing rows with missing values (encoded as <code>"?"</code>), <strong>30,162 clean records</strong> remain
+    across <strong>15 columns</strong>: 6&nbsp;numerical, 8&nbsp;categorical, and 1&nbsp;target.
+  </p>
+
+  <!-- Legend -->
+  <div class="col-legend">
+    <span style="font-size:12px;font-weight:600;color:#1f2328;margin-right:4px;">Column types:</span>
+    <span class="legend-item"><span class="legend-swatch sw-num"></span> Numerical</span>
+    <span class="legend-item"><span class="legend-swatch sw-cat"></span> Categorical</span>
+    <span class="legend-item"><span class="legend-swatch sw-uniq"></span> High-cardinality / Unique-like</span>
+    <span class="legend-item"><span class="legend-swatch sw-tgt"></span> Target</span>
+  </div>
+
+  <!-- Data preview table -->
+  <div class="data-tbl-outer">
+    <div class="data-tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="th-num">age</th>
+            <th class="th-cat">workclass</th>
+            <th class="th-uniq">fnlwgt</th>
+            <th class="th-cat">education</th>
+            <th class="th-num">education.num</th>
+            <th class="th-cat">marital.status</th>
+            <th class="th-cat">occupation</th>
+            <th class="th-cat">relationship</th>
+            <th class="th-cat">race</th>
+            <th class="th-cat">sex</th>
+            <th class="th-num">capital.gain</th>
+            <th class="th-num">capital.loss</th>
+            <th class="th-num">hours.per.week</th>
+            <th class="th-cat">native.country</th>
+            <th class="th-tgt">income</th>
+          </tr>
+        </thead>
+      </table>
+    </div>
+    <div class="data-tbl-body-wrap">
+      <div class="data-tbl-scroll">
+        <table>
+          <tbody>
+            <tr>
+              <td class="td-num">90</td><td class="td-cat">?</td><td class="td-uniq">77,053</td><td class="td-cat">HS-grad</td><td class="td-num">9</td><td class="td-cat">Widowed</td><td class="td-cat">?</td><td class="td-cat">Not-in-family</td><td class="td-cat">White</td><td class="td-cat">Female</td><td class="td-num">0</td><td class="td-num">4,356</td><td class="td-num">40</td><td class="td-cat">United-States</td><td class="td-tgt">&le;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">82</td><td class="td-cat">Private</td><td class="td-uniq">132,870</td><td class="td-cat">HS-grad</td><td class="td-num">9</td><td class="td-cat">Widowed</td><td class="td-cat">Exec-managerial</td><td class="td-cat">Not-in-family</td><td class="td-cat">White</td><td class="td-cat">Female</td><td class="td-num">0</td><td class="td-num">4,356</td><td class="td-num">18</td><td class="td-cat">United-States</td><td class="td-tgt">&le;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">66</td><td class="td-cat">?</td><td class="td-uniq">186,061</td><td class="td-cat">Some-college</td><td class="td-num">10</td><td class="td-cat">Widowed</td><td class="td-cat">?</td><td class="td-cat">Unmarried</td><td class="td-cat">Black</td><td class="td-cat">Female</td><td class="td-num">0</td><td class="td-num">4,356</td><td class="td-num">40</td><td class="td-cat">United-States</td><td class="td-tgt">&le;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">54</td><td class="td-cat">Private</td><td class="td-uniq">140,359</td><td class="td-cat">7th-8th</td><td class="td-num">4</td><td class="td-cat">Divorced</td><td class="td-cat">Machine-op-inspct</td><td class="td-cat">Unmarried</td><td class="td-cat">White</td><td class="td-cat">Female</td><td class="td-num">0</td><td class="td-num">3,900</td><td class="td-num">40</td><td class="td-cat">United-States</td><td class="td-tgt">&le;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">41</td><td class="td-cat">Private</td><td class="td-uniq">264,663</td><td class="td-cat">Some-college</td><td class="td-num">10</td><td class="td-cat">Separated</td><td class="td-cat">Prof-specialty</td><td class="td-cat">Own-child</td><td class="td-cat">White</td><td class="td-cat">Female</td><td class="td-num">0</td><td class="td-num">3,900</td><td class="td-num">40</td><td class="td-cat">United-States</td><td class="td-tgt">&le;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">34</td><td class="td-cat">Private</td><td class="td-uniq">216,864</td><td class="td-cat">HS-grad</td><td class="td-num">9</td><td class="td-cat">Divorced</td><td class="td-cat">Other-service</td><td class="td-cat">Unmarried</td><td class="td-cat">White</td><td class="td-cat">Female</td><td class="td-num">0</td><td class="td-num">3,770</td><td class="td-num">45</td><td class="td-cat">United-States</td><td class="td-tgt">&le;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">38</td><td class="td-cat">Private</td><td class="td-uniq">150,601</td><td class="td-cat">10th</td><td class="td-num">6</td><td class="td-cat">Separated</td><td class="td-cat">Adm-clerical</td><td class="td-cat">Unmarried</td><td class="td-cat">White</td><td class="td-cat">Male</td><td class="td-num">0</td><td class="td-num">3,770</td><td class="td-num">40</td><td class="td-cat">United-States</td><td class="td-tgt">&le;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">74</td><td class="td-cat">State-gov</td><td class="td-uniq">88,638</td><td class="td-cat">Doctorate</td><td class="td-num">16</td><td class="td-cat">Never-married</td><td class="td-cat">Prof-specialty</td><td class="td-cat">Other-relative</td><td class="td-cat">White</td><td class="td-cat">Female</td><td class="td-num">0</td><td class="td-num">3,683</td><td class="td-num">20</td><td class="td-cat">United-States</td><td class="td-tgt">&gt;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">68</td><td class="td-cat">Federal-gov</td><td class="td-uniq">422,013</td><td class="td-cat">HS-grad</td><td class="td-num">9</td><td class="td-cat">Divorced</td><td class="td-cat">Prof-specialty</td><td class="td-cat">Not-in-family</td><td class="td-cat">White</td><td class="td-cat">Female</td><td class="td-num">0</td><td class="td-num">3,683</td><td class="td-num">40</td><td class="td-cat">United-States</td><td class="td-tgt">&le;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">45</td><td class="td-cat">?</td><td class="td-uniq">172,274</td><td class="td-cat">Some-college</td><td class="td-num">10</td><td class="td-cat">Married-civ-spouse</td><td class="td-cat">?</td><td class="td-cat">Husband</td><td class="td-cat">White</td><td class="td-cat">Male</td><td class="td-num">0</td><td class="td-num">3,683</td><td class="td-num">40</td><td class="td-cat">United-States</td><td class="td-tgt">&gt;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">52</td><td class="td-cat">Self-emp-not-inc</td><td class="td-uniq">209,642</td><td class="td-cat">HS-grad</td><td class="td-num">9</td><td class="td-cat">Married-civ-spouse</td><td class="td-cat">Exec-managerial</td><td class="td-cat">Husband</td><td class="td-cat">White</td><td class="td-cat">Male</td><td class="td-num">0</td><td class="td-num">0</td><td class="td-num">45</td><td class="td-cat">United-States</td><td class="td-tgt">&gt;50K</td>
+            </tr>
+            <tr>
+              <td class="td-num">31</td><td class="td-cat">Private</td><td class="td-uniq">45,781</td><td class="td-cat">Masters</td><td class="td-num">14</td><td class="td-cat">Never-married</td><td class="td-cat">Prof-specialty</td><td class="td-cat">Not-in-family</td><td class="td-cat">White</td><td class="td-cat">Female</td><td class="td-num">14,084</td><td class="td-num">0</td><td class="td-num">50</td><td class="td-cat">Cuba</td><td class="td-tgt">&gt;50K</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column descriptions -->
+  <div class="col-desc-grid">
+    <div class="col-desc-card"><span class="col-type-badge badge-num"></span><div><div class="col-desc-name">age</div><div class="col-desc-text">Person's age in years (17–90). Older individuals tend to earn more.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-cat"></span><div><div class="col-desc-name">workclass</div><div class="col-desc-text">Employment sector (e.g. Private, Self-emp, Federal-gov). Has 1,836 missing values.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-uniq"></span><div><div class="col-desc-name">fnlwgt</div><div class="col-desc-text">Census final weight — the number of people in the population that the record represents.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-cat"></span><div><div class="col-desc-name">education</div><div class="col-desc-text">Highest education level attained as a text label (e.g. HS-grad, Bachelors, Doctorate).</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-num"></span><div><div class="col-desc-name">education.num</div><div class="col-desc-text">Numeric encoding of education level (1–16). Higher values indicate more years of schooling.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-cat"></span><div><div class="col-desc-name">marital.status</div><div class="col-desc-text">Marital status (e.g. Married-civ-spouse, Divorced, Never-married). 7 unique categories.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-cat"></span><div><div class="col-desc-name">occupation</div><div class="col-desc-text">Type of work (e.g. Prof-specialty, Exec-managerial, Craft-repair). Has 1,843 missing values.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-cat"></span><div><div class="col-desc-name">relationship</div><div class="col-desc-text">Family relationship role (e.g. Husband, Wife, Not-in-family). 6 unique categories.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-cat"></span><div><div class="col-desc-name">race</div><div class="col-desc-text">Self-identified racial group (White, Black, Asian-Pac-Islander, etc.). 5 categories.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-cat"></span><div><div class="col-desc-name">sex</div><div class="col-desc-text">Biological sex of the individual — Male or Female. Binary categorical column.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-num"></span><div><div class="col-desc-name">capital.gain</div><div class="col-desc-text">Income from investment sources beyond regular salary. Highly skewed — most values are 0.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-num"></span><div><div class="col-desc-name">capital.loss</div><div class="col-desc-text">Losses from investments. Similar to capital.gain — the majority of records show 0.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-num"></span><div><div class="col-desc-name">hours.per.week</div><div class="col-desc-text">Self-reported working hours per week (1–99). Most common value is 40 (full-time).</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-cat"></span><div><div class="col-desc-name">native.country</div><div class="col-desc-text">Country of origin (41 unique values). ~91% of individuals are from the United States.</div></div></div>
+    <div class="col-desc-card"><span class="col-type-badge badge-tgt"></span><div><div class="col-desc-name">income</div><div class="col-desc-text">Target variable — binary label: &le;50K or &gt;50K annual income. 75.1% earn &le;$50K.</div></div></div>
+  </div>
+
+  <!-- Data Cleaning -->
+  <h2 id="sec-cleaning">Data Cleaning</h2>
+  <p class="cleaning-intro">
+    Before any analysis, the raw dataset was audited for data quality issues.
+    Five checks were performed: whitespace, placeholder missing values, missing-value rows,
+    duplicate records, and numeric out-of-range values. Below is a full before &amp; after
+    record of every step.
+  </p>
+
+  <!-- Before / After summary bar -->
+  <div class="clean-summary-bar">
+    <div class="csb-cell">
+      <div class="csb-val raw">32,561</div>
+      <div class="csb-lbl">Raw rows loaded</div>
+    </div>
+    <div class="csb-cell">
+      <div class="csb-val lost">2,399</div>
+      <div class="csb-lbl">Rows with missing values removed</div>
+    </div>
+    <div class="csb-cell">
+      <div class="csb-val lost">23</div>
+      <div class="csb-lbl">Duplicate rows removed</div>
+    </div>
+    <div class="csb-cell">
+      <div class="csb-val clean">30,139</div>
+      <div class="csb-lbl">Final clean rows</div>
+    </div>
+  </div>
+
+  <!-- Step-by-step cleaning log -->
+  <div class="cleaning-steps">
+
+    <div class="cleaning-step">
+      <div class="step-badge ok">A</div>
+      <div>
+        <div class="step-title">Whitespace in text columns</div>
+        <div class="step-action">Checked all 9 string columns for leading/trailing spaces — <strong>none found</strong>. Dataset was already clean on this front.</div>
+      </div>
+      <span class="step-pill ok">No issue</span>
+    </div>
+
+    <div class="cleaning-step">
+      <div class="step-badge fixed">B</div>
+      <div>
+        <div class="step-title">"?" used as placeholder for missing values</div>
+        <div class="step-action">
+          Found <strong>4,262 cells</strong> across 3 columns where missing data was encoded as the
+          literal character <code>"?"</code> instead of a proper blank.<br>
+          Converted all <code>"?"</code> values to <code>NaN</code> (proper missing) so they can be handled correctly.
+          <div style="margin-top:8px;">
+            <table style="width:auto;min-width:0;font-size:12px;">
+              <thead>
+                <tr>
+                  <th style="text-align:left;padding:5px 14px 5px 0;color:#57606a;font-weight:600;">Column</th>
+                  <th style="text-align:right;padding:5px 14px 5px 0;color:#57606a;font-weight:600;">Missing ("?") count</th>
+                  <th style="text-align:right;padding:5px 0;color:#57606a;font-weight:600;">% of rows</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td style="padding:4px 14px 4px 0;font-weight:600;">workclass</td><td style="text-align:right;padding:4px 14px 4px 0;">1,836</td><td style="text-align:right;padding:4px 0;">5.6%</td></tr>
+                <tr><td style="padding:4px 14px 4px 0;font-weight:600;">occupation</td><td style="text-align:right;padding:4px 14px 4px 0;">1,843</td><td style="text-align:right;padding:4px 0;">5.7%</td></tr>
+                <tr><td style="padding:4px 14px 4px 0;font-weight:600;">native.country</td><td style="text-align:right;padding:4px 14px 4px 0;">583</td><td style="text-align:right;padding:4px 0;">1.8%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <span class="step-pill fixed">Fixed</span>
+    </div>
+
+    <div class="cleaning-step">
+      <div class="step-badge fixed">C</div>
+      <div>
+        <div class="step-title">Rows containing missing values</div>
+        <div class="step-action">
+          After converting <code>"?"</code> to <code>NaN</code>, <strong>2,399 rows</strong> had at least one
+          missing value. These rows were removed because imputing values for employment type, occupation, or
+          country of origin would introduce unreliable guesses.<br>
+          <strong>32,561 &rarr; 30,162 rows</strong> after this step.
+        </div>
+      </div>
+      <span class="step-pill fixed">2,399 dropped</span>
+    </div>
+
+    <div class="cleaning-step">
+      <div class="step-badge fixed">D</div>
+      <div>
+        <div class="step-title">Exact duplicate rows</div>
+        <div class="step-action">
+          Found <strong>23 exact duplicate rows</strong> — records where every single column value
+          was identical to another row (likely data entry repetitions in the original census collection).
+          Duplicates were removed, keeping the first occurrence.<br>
+          <strong>30,162 &rarr; 30,139 rows</strong> after this step.
+        </div>
+      </div>
+      <span class="step-pill fixed">23 dropped</span>
+    </div>
+
+    <div class="cleaning-step">
+      <div class="step-badge ok">E</div>
+      <div>
+        <div class="step-title">Numeric out-of-range values</div>
+        <div class="step-action">
+          Validated <strong>5 numeric columns</strong> against their expected bounds:
+          age (17–90 ✓), hours per week (1–99 ✓), capital gain (0–99,999 ✓),
+          capital loss (0–4,356 ✓), education.num (1–16 ✓).
+          No values outside acceptable ranges were found.
+        </div>
+      </div>
+      <span class="step-pill ok">No issue</span>
+    </div>
+
+  </div>
+
+  <!-- Cleaning charts -->
+  <div class="chart-grid">
+    <div class="chart-box">
+      <img src="charts/00_cleaning_summary.png" alt="Row count at each cleaning step">
+      <div class="caption">Row count reduced from 32,561 (raw) → 30,162 (after missing rows) → 30,139 (after duplicates). Total removed: 2,422 rows (7.4%).</div>
+    </div>
+    <div class="chart-box">
+      <img src="charts/00_missing_cols.png" alt="Missing values per column">
+      <div class="caption">Three columns contained data encoded as "?" — occupation (1,843), workclass (1,836), and native.country (583). All converted to NaN then rows dropped.</div>
+    </div>
+  </div>
+
+  <!-- Data Distribution -->
+  <h2 id="sec-distribution">Data Distribution</h2>
+  <p class="dist-intro">
+    Understanding how each column's values are spread is the foundation of any analysis.
+    For <strong>numerical columns</strong>, a histogram (shape of the distribution) and
+    a boxplot (median, spread, outliers) are shown side by side.
+    For <strong>categorical columns</strong>, a horizontal bar chart shows the count
+    and percentage of each category. Skewness is highlighted on every numerical chart
+    — values near 0 are symmetric, positive values indicate a right-skewed tail,
+    negative values a left-skewed tail.
+  </p>
+
+  <!-- ── Numerical Columns ── -->
+  <div class="dist-subhead">
+    Numerical Columns &nbsp;<span class="sub-pill num">6 columns</span>
+  </div>
+
+  <!-- age -->
+  <div class="chart-grid single" style="margin-bottom:6px;">
+    <div class="chart-box">
+      <img src="charts/dist_num_age.png" alt="Age distribution">
+      <div class="dist-tags">
+        <span class="dist-tag"><strong>Mean:</strong> 38.4</span>
+        <span class="dist-tag"><strong>Median:</strong> 37.0</span>
+        <span class="dist-tag"><strong>Std:</strong> 13.1</span>
+        <span class="dist-tag"><strong>Range:</strong> 17 – 90</span>
+        <span class="dist-tag skew-mid"><strong>Skew:</strong> +0.53 — slightly right-skewed. More younger workers; a long tail toward retirement age.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- fnlwgt -->
+  <div class="chart-grid single" style="margin-bottom:6px;">
+    <div class="chart-box">
+      <img src="charts/dist_num_fnlwgt.png" alt="Final weight distribution">
+      <div class="dist-tags">
+        <span class="dist-tag"><strong>Mean:</strong> 189,795</span>
+        <span class="dist-tag"><strong>Median:</strong> 178,417</span>
+        <span class="dist-tag"><strong>Std:</strong> 105,659</span>
+        <span class="dist-tag"><strong>Range:</strong> 13,769 – 1,484,705</span>
+        <span class="dist-tag skew-mid"><strong>Skew:</strong> +1.46 — right-skewed. A small number of records represent very large population segments. Shown on log scale.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- education.num -->
+  <div class="chart-grid single" style="margin-bottom:6px;">
+    <div class="chart-box">
+      <img src="charts/dist_num_education_num.png" alt="Education number distribution">
+      <div class="dist-tags">
+        <span class="dist-tag"><strong>Mean:</strong> 10.1</span>
+        <span class="dist-tag"><strong>Median:</strong> 10.0</span>
+        <span class="dist-tag"><strong>Std:</strong> 2.5</span>
+        <span class="dist-tag"><strong>Range:</strong> 1 – 16</span>
+        <span class="dist-tag skew-low"><strong>Skew:</strong> −0.30 — nearly symmetric. Most people are clustered around HS-grad (9) and Some-college (10).</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- capital.gain -->
+  <div class="chart-grid single" style="margin-bottom:6px;">
+    <div class="chart-box">
+      <img src="charts/dist_num_capital_gain.png" alt="Capital gain distribution">
+      <div class="dist-tags">
+        <span class="dist-tag"><strong>Mean:</strong> 1,093</span>
+        <span class="dist-tag"><strong>Median:</strong> 0</span>
+        <span class="dist-tag"><strong>Std:</strong> 7,409</span>
+        <span class="dist-tag"><strong>Range:</strong> 0 – 99,999</span>
+        <span class="dist-tag" style="background:#fff1f2;border-color:#fca5a5;color:#b91c1c;"><strong>91.6% = zero</strong></span>
+        <span class="dist-tag skew-high"><strong>Skew:</strong> +11.90 — extremely right-skewed. The vast majority earn no investment income; a tiny fraction earn up to $99,999.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- capital.loss -->
+  <div class="chart-grid single" style="margin-bottom:6px;">
+    <div class="chart-box">
+      <img src="charts/dist_num_capital_loss.png" alt="Capital loss distribution">
+      <div class="dist-tags">
+        <span class="dist-tag"><strong>Mean:</strong> 88</span>
+        <span class="dist-tag"><strong>Median:</strong> 0</span>
+        <span class="dist-tag"><strong>Std:</strong> 404</span>
+        <span class="dist-tag"><strong>Range:</strong> 0 – 4,356</span>
+        <span class="dist-tag" style="background:#fff1f2;border-color:#fca5a5;color:#b91c1c;"><strong>95.3% = zero</strong></span>
+        <span class="dist-tag skew-high"><strong>Skew:</strong> +4.52 — heavily right-skewed. Almost no one records a capital loss; those who do show a wide range of amounts.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- hours.per.week -->
+  <div class="chart-grid single" style="margin-bottom:6px;">
+    <div class="chart-box">
+      <img src="charts/dist_num_hours_per_week.png" alt="Hours per week distribution">
+      <div class="dist-tags">
+        <span class="dist-tag"><strong>Mean:</strong> 40.9</span>
+        <span class="dist-tag"><strong>Median:</strong> 40.0</span>
+        <span class="dist-tag"><strong>Std:</strong> 12.0</span>
+        <span class="dist-tag"><strong>Range:</strong> 1 – 99</span>
+        <span class="dist-tag skew-low"><strong>Skew:</strong> +0.33 — nearly symmetric with a sharp peak at 40 hours. The standard 40-hour week dominates strongly.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Categorical Columns ── -->
+  <div class="dist-subhead">
+    Categorical Columns &nbsp;<span class="sub-pill cat">8 columns</span>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-box">
+      <img src="charts/dist_cat_workclass.png" alt="Workclass distribution">
+      <div class="caption"><strong>Work Class:</strong> Private sector dominates at 73.9% (22,264 people). Self-employed and government workers make up the rest.</div>
+    </div>
+    <div class="chart-box">
+      <img src="charts/dist_cat_education.png" alt="Education distribution">
+      <div class="caption"><strong>Education:</strong> HS-grad is the most common level (9,834). Distribution is ordered from lowest to highest qualification.</div>
+    </div>
+  </div>
+
+  <div class="chart-grid" style="margin-top:16px;">
+    <div class="chart-box">
+      <img src="charts/dist_cat_marital_status.png" alt="Marital status distribution">
+      <div class="caption"><strong>Marital Status:</strong> Married-civ-spouse is the largest group (46.6%), followed by Never-married (32.4%).</div>
+    </div>
+    <div class="chart-box">
+      <img src="charts/dist_cat_occupation.png" alt="Occupation distribution">
+      <div class="caption"><strong>Occupation:</strong> Prof-specialty (13.4%) and Craft-repair (12.5%) are the two most common job types.</div>
+    </div>
+  </div>
+
+  <div class="chart-grid" style="margin-top:16px;">
+    <div class="chart-box">
+      <img src="charts/dist_cat_relationship.png" alt="Relationship distribution">
+      <div class="caption"><strong>Relationship:</strong> Husband (41.3%) and Not-in-family (25.5%) are the dominant relationship roles.</div>
+    </div>
+    <div class="chart-box">
+      <img src="charts/dist_cat_race.png" alt="Race distribution">
+      <div class="caption"><strong>Race:</strong> White represents 86.0% of the dataset — a significant imbalance that may affect model fairness.</div>
+    </div>
+  </div>
+
+  <div class="chart-grid" style="margin-top:16px;">
+    <div class="chart-box">
+      <img src="charts/dist_cat_sex.png" alt="Sex distribution">
+      <div class="caption"><strong>Sex:</strong> Males make up 67.6% (20,366) vs Females at 32.4% (9,773) — an uneven gender split.</div>
+    </div>
+    <div class="chart-box">
+      <img src="charts/dist_cat_native_country.png" alt="Native country distribution (top 10)">
+      <div class="caption"><strong>Native Country (Top 10):</strong> United-States accounts for 91.2% of records. Mexico is a distant second at 2.1%.</div>
+    </div>
+  </div>
+
+  <!-- Data Correlation -->
+  <h2 id="sec-correlation">Data Correlation</h2>
+  <p class="corr-intro">
+    Correlation tells us how strongly two columns move together. For <strong>numerical columns</strong>
+    we use <em>Pearson r</em> (ranges −1 to +1: positive means both go up together, negative means one goes
+    up as the other goes down, 0 means no linear relationship). For <strong>categorical columns</strong>
+    we use <em>Cramér's V</em> (ranges 0 to 1: 0 = no association, 1 = perfect association).
+    Both income-focused summaries and full column-vs-column heatmaps are shown.
+  </p>
+
+  <!-- Strength legend -->
+  <div class="corr-legend">
+    <span class="corr-legend-label">Strength guide:</span>
+    <span class="corr-pill cp-strong">Strong ≥ 0.30</span>
+    <span class="corr-pill cp-moderate">Moderate 0.15–0.29</span>
+    <span class="corr-pill cp-weak">Weak &lt; 0.15</span>
+    <span class="corr-pill cp-neg">Negative (inverse)</span>
+  </div>
+
+  <!-- Heatmap + vs-income bar side by side -->
+  <div class="chart-grid">
+    <div class="chart-box">
+      <img src="charts/corr_heatmap.png" alt="Numerical correlation heatmap">
+      <div class="caption">Pearson r heatmap for all 6 numerical columns + binary income. Red = positive, Blue = negative. Strongest relationship: education.num ↔ income (r = 0.34).</div>
+    </div>
+    <div class="chart-box">
+      <img src="charts/corr_vs_income.png" alt="Feature correlation with income">
+      <div class="caption">Correlation of each numerical feature against the income target. Education level is the strongest numerical predictor of earning &gt;$50K.</div>
+    </div>
+  </div>
+
+  <!-- Numerical vs income ranked table -->
+  <h3 style="margin-top:24px;margin-bottom:10px;">Numerical Features vs Income — Ranked</h3>
+  <table class="corr-insight-tbl">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Pearson r</th>
+        <th class="corr-bar-cell">Strength</th>
+        <th>Interpretation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>education.num</strong></td>
+        <td><span class="corr-r strong">+0.335</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:100%"></div></div></td>
+        <td>Strongest numerical predictor — higher education strongly linked to &gt;$50K income</td>
+      </tr>
+      <tr>
+        <td><strong>age</strong></td>
+        <td><span class="corr-r strong">+0.242</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:72%"></div></div></td>
+        <td>Older individuals more likely to earn &gt;$50K — experience and seniority effect</td>
+      </tr>
+      <tr>
+        <td><strong>hours.per.week</strong></td>
+        <td><span class="corr-r moderate">+0.229</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:68%"></div></div></td>
+        <td>More hours worked correlates with higher income — driven by high earners working longer</td>
+      </tr>
+      <tr>
+        <td><strong>capital.gain</strong></td>
+        <td><span class="corr-r moderate">+0.221</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:66%"></div></div></td>
+        <td>Investment income is a signal of wealth — those earning &gt;$50K are more likely to have capital gains</td>
+      </tr>
+      <tr>
+        <td><strong>capital.loss</strong></td>
+        <td><span class="corr-r moderate">+0.150</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:45%"></div></div></td>
+        <td>Even losses appear more among higher earners — wealthier people have more investments to lose</td>
+      </tr>
+      <tr>
+        <td><strong>fnlwgt</strong></td>
+        <td><span class="corr-r weak">−0.009</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-neg" style="width:3%"></div></div></td>
+        <td>Census weight — no meaningful relationship with income. Expected, as it is a population weight</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Scatter matrix -->
+  <div class="chart-grid single" style="margin-top:24px;">
+    <div class="chart-box">
+      <img src="charts/corr_scatter_matrix.png" alt="Scatter matrix">
+      <div class="caption">Scatter matrix of 4 key numerical columns coloured by income (blue = ≤50K, red = &gt;50K). Diagonal shows per-income histograms. Notice the clear separation in education.num — &gt;50K earners cluster at higher values.</div>
+    </div>
+  </div>
+
+  <!-- Cramér's V heatmap -->
+  <div class="chart-grid single" style="margin-top:16px;">
+    <div class="chart-box">
+      <img src="charts/corr_cramers_v.png" alt="Cramér's V categorical heatmap">
+      <div class="caption">Cramér's V association between all categorical columns. Darker = stronger association. The relationship and marital.status columns show the highest association with income (V = 0.45 each) — expected, as married couples tend to earn more.</div>
+    </div>
+  </div>
+
+  <!-- Categorical vs income ranked table -->
+  <h3 style="margin-top:24px;margin-bottom:10px;">Categorical Features vs Income — Ranked by Cramér's V</h3>
+  <table class="corr-insight-tbl">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Cramér's V</th>
+        <th class="corr-bar-cell">Strength</th>
+        <th>Interpretation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>marital.status</strong></td>
+        <td><span class="corr-r strong">0.45</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:100%"></div></div></td>
+        <td>Married individuals (esp. Married-civ-spouse) earn &gt;$50K at a much higher rate</td>
+      </tr>
+      <tr>
+        <td><strong>relationship</strong></td>
+        <td><span class="corr-r strong">0.45</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:100%"></div></div></td>
+        <td>Husbands and wives show the highest income rates — mirrors marital status pattern</td>
+      </tr>
+      <tr>
+        <td><strong>education</strong></td>
+        <td><span class="corr-r strong">0.37</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:82%"></div></div></td>
+        <td>Education level category strongly predicts income — consistent with education.num numerical result</td>
+      </tr>
+      <tr>
+        <td><strong>occupation</strong></td>
+        <td><span class="corr-r strong">0.35</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:78%"></div></div></td>
+        <td>Exec-managerial and Prof-specialty roles have the highest &gt;$50K rates</td>
+      </tr>
+      <tr>
+        <td><strong>sex</strong></td>
+        <td><span class="corr-r moderate">0.22</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:49%"></div></div></td>
+        <td>Males earn &gt;$50K at a noticeably higher rate than females — gender pay gap is visible</td>
+      </tr>
+      <tr>
+        <td><strong>workclass</strong></td>
+        <td><span class="corr-r moderate">0.16</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:36%"></div></div></td>
+        <td>Self-employed-inc earns most; Without-pay / Never-worked earn least</td>
+      </tr>
+      <tr>
+        <td><strong>race</strong></td>
+        <td><span class="corr-r weak">0.10</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:22%"></div></div></td>
+        <td>Some variation across racial groups, but relatively weak direct association with income</td>
+      </tr>
+      <tr>
+        <td><strong>native.country</strong></td>
+        <td><span class="corr-r weak">0.10</span></td>
+        <td class="corr-bar-cell"><div class="corr-bar-wrap"><div class="corr-bar-fill fill-pos" style="width:22%"></div></div></td>
+        <td>Country of origin has weak association — 91% are US-born so there is limited variation</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- KPI Section -->
+  <h2 id="sec-kpi">Key Performance Indicators</h2>
+
+  <!-- Row 1: Dataset size & class balance -->
+  <div class="kpi-section-grid">
+    <div class="kpi-card kc-blue">
+      <div class="kpi-big-val kc-blue">32,561</div>
+      <div class="kpi-card-label">Total Records</div>
+      <div class="kpi-card-sub">Raw dataset loaded from source</div>
+      <span class="kpi-badge neu">UCI Adult Census</span>
+    </div>
+    <div class="kpi-card kc-green">
+      <div class="kpi-big-val kc-green">30,162</div>
+      <div class="kpi-card-label">Clean Records</div>
+      <div class="kpi-card-sub">After removing missing &amp; duplicate rows</div>
+      <span class="kpi-badge neg">▼ 2,399 dropped (7.4%)</span>
+    </div>
+    <div class="kpi-card kc-purple">
+      <div class="kpi-big-val kc-purple">24.9%</div>
+      <div class="kpi-card-label">Earn &gt;$50K</div>
+      <div class="kpi-card-sub">Positive class — minority group</div>
+      <span class="kpi-badge neg">Imbalanced 3:1 ratio</span>
+    </div>
+    <div class="kpi-card kc-amber">
+      <div class="kpi-big-val kc-amber">75.1%</div>
+      <div class="kpi-card-label">Earn ≤$50K</div>
+      <div class="kpi-card-sub">Negative class — majority group</div>
+      <span class="kpi-badge neu">Baseline accuracy</span>
+    </div>
+  </div>
+
+  <!-- Row 2: Demographics & work -->
+  <div class="kpi-section-grid">
+    <div class="kpi-card kc-blue">
+      <div class="kpi-big-val kc-blue">38.4</div>
+      <div class="kpi-card-label">Average Age</div>
+      <div class="kpi-card-sub">Median: 37 &nbsp;·&nbsp; Range: 17–90</div>
+      <span class="kpi-badge neu">Slightly right-skewed (+0.53)</span>
+    </div>
+    <div class="kpi-card kc-green">
+      <div class="kpi-big-val kc-green">40.9h</div>
+      <div class="kpi-card-label">Avg Hours / Week</div>
+      <div class="kpi-card-sub">Median: 40 &nbsp;·&nbsp; Std dev: 12.0</div>
+      <span class="kpi-badge pos">▲ &gt;$50K group works more</span>
+    </div>
+    <div class="kpi-card kc-purple">
+      <div class="kpi-big-val kc-purple">10.1</div>
+      <div class="kpi-card-label">Avg Education Level</div>
+      <div class="kpi-card-sub">Scale 1–16 &nbsp;·&nbsp; HS-grad ≈ 9</div>
+      <span class="kpi-badge pos">▲ Higher = more likely &gt;$50K</span>
+    </div>
+    <div class="kpi-card kc-slate">
+      <div class="kpi-big-val kc-slate">15</div>
+      <div class="kpi-card-label">Total Features</div>
+      <div class="kpi-card-sub">6 numerical · 8 categorical · 1 target</div>
+      <span class="kpi-badge neu">No features engineered</span>
+    </div>
+  </div>
+
+  <!-- Row 3: Data quality bar -->
+  <div class="kpi-bar-row">
+    <div class="kpi-bar-cell">
+      <div class="kpi-bar-val" style="color:#e05c5c;">1,843</div>
+      <div class="kpi-bar-lbl">Missing in <strong>occupation</strong></div>
+    </div>
+    <div class="kpi-bar-cell">
+      <div class="kpi-bar-val" style="color:#e05c5c;">1,836</div>
+      <div class="kpi-bar-lbl">Missing in <strong>workclass</strong></div>
+    </div>
+    <div class="kpi-bar-cell">
+      <div class="kpi-bar-val" style="color:#e05c5c;">583</div>
+      <div class="kpi-bar-lbl">Missing in <strong>native.country</strong></div>
+    </div>
+    <div class="kpi-bar-cell">
+      <div class="kpi-bar-val" style="color:#f59e0b;">23</div>
+      <div class="kpi-bar-lbl">Duplicate rows removed</div>
+    </div>
+    <div class="kpi-bar-cell">
+      <div class="kpi-bar-val" style="color:#10b981;">0</div>
+      <div class="kpi-bar-lbl">Out-of-range values</div>
+    </div>
+  </div>
+
+  <!-- 1. Dataset Overview -->
+  <h2 id="sec-overview">1. Dataset Overview</h2>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="val">32,561</div><div class="lbl">Total rows loaded</div></div>
+    <div class="kpi"><div class="val">30,162</div><div class="lbl">Rows after cleaning</div></div>
+    <div class="kpi"><div class="val">15</div><div class="lbl">Columns</div></div>
+    <div class="kpi"><div class="val">24.9%</div><div class="lbl">Earn &gt;$50K</div></div>
+    <div class="kpi"><div class="val">38.4</div><div class="lbl">Average age</div></div>
+    <div class="kpi"><div class="val">40.9 h</div><div class="lbl">Avg hours/week</div></div>
+  </div>
+
+  <!-- 2. Data Quality -->
+  <h2 id="sec-quality">2. Data Quality</h2>
+  <div class="dq-grid">
+    <div class="dq-card">
+      <div class="dq-dot warn"></div>
+      <div class="dq-text">
+        <div class="dq-num">2,399 rows dropped</div>
+        <div class="dq-desc">Rows with missing values removed (7.4%)</div>
+      </div>
+    </div>
+    <div class="dq-card">
+      <div class="dq-dot warn"></div>
+      <div class="dq-text">
+        <div class="dq-num">workclass &mdash; 1,836 missing</div>
+        <div class="dq-desc">Encoded as "?" in raw data</div>
+      </div>
+    </div>
+    <div class="dq-card">
+      <div class="dq-dot warn"></div>
+      <div class="dq-text">
+        <div class="dq-num">occupation &mdash; 1,843 missing</div>
+        <div class="dq-desc">Encoded as "?" in raw data</div>
+      </div>
+    </div>
+    <div class="dq-card">
+      <div class="dq-dot warn"></div>
+      <div class="dq-text">
+        <div class="dq-num">native.country &mdash; 583 missing</div>
+        <div class="dq-desc">Encoded as "?" in raw data</div>
+      </div>
+    </div>
+    <div class="dq-card">
+      <div class="dq-dot ok"></div>
+      <div class="dq-text">
+        <div class="dq-num">12 columns &mdash; complete</div>
+        <div class="dq-desc">No missing values found</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Descriptive Statistics -->
+  <h2 id="sec-stats">3. Descriptive Statistics (Numeric Columns)</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Mean</th>
+          <th>Std Dev</th>
+          <th>Min</th>
+          <th>25%</th>
+          <th>Median</th>
+          <th>75%</th>
+          <th>Max</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>age</td><td>38.44</td><td>13.13</td><td>17</td><td>28</td><td>37</td><td>47</td><td>90</td></tr>
+        <tr><td>education.num</td><td>10.12</td><td>2.55</td><td>1</td><td>9</td><td>10</td><td>13</td><td>16</td></tr>
+        <tr><td>hours.per.week</td><td>40.93</td><td>11.98</td><td>1</td><td>40</td><td>40</td><td>45</td><td>99</td></tr>
+        <tr><td>capital.gain</td><td>1,092.01</td><td>7,406.35</td><td>0</td><td>0</td><td>0</td><td>0</td><td>99,999</td></tr>
+        <tr><td>capital.loss</td><td>88.37</td><td>404.30</td><td>0</td><td>0</td><td>0</td><td>0</td><td>4,356</td></tr>
+        <tr><td>fnlwgt</td><td>189,794</td><td>105,653</td><td>13,769</td><td>117,627</td><td>178,425</td><td>237,629</td><td>1,484,705</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 4. Income Distribution -->
+  <h2 id="sec-income">4. Income Distribution</h2>
+  <div class="chart-grid">
+    <div class="chart-box">
+      <img src="charts/01_income_dist.png" alt="Income Distribution Pie Chart">
+      <div class="caption">75.1% earn &#8804;$50K &nbsp;|&nbsp; 24.9% earn &gt;$50K &mdash; the dataset is imbalanced.</div>
+    </div>
+    <div class="chart-box">
+      <img src="charts/02_age_dist.png" alt="Age Distribution by Income">
+      <div class="caption">Higher earners tend to be older. The &gt;$50K peak is around age 40&ndash;50.</div>
+    </div>
+  </div>
+
+  <!-- 5. Education & Occupation -->
+  <h2 id="sec-education">5. Education &amp; Occupation</h2>
+  <div class="chart-grid single">
+    <div class="chart-box">
+      <img src="charts/03_education_income.png" alt="Education vs Income">
+      <div class="caption">Higher education strongly correlates with earning &gt;$50K. Doctorate and Prof-school have the highest &gt;$50K rates.</div>
+    </div>
+  </div>
+  <div class="chart-grid single" style="margin-top:16px;">
+    <div class="chart-box">
+      <img src="charts/04_occupation_income.png" alt="Occupation vs Income Rate">
+      <div class="caption">Exec-managerial and Prof-specialty roles have the highest proportion of &gt;$50K earners.</div>
+    </div>
+  </div>
+
+  <!-- 6. Gender & Work Hours -->
+  <h2 id="sec-gender">6. Gender &amp; Work Hours</h2>
+  <div class="chart-grid">
+    <div class="chart-box">
+      <img src="charts/05_gender_income.png" alt="Gender vs Income">
+      <div class="caption">Males earn &gt;$50K at a significantly higher rate than females in this dataset.</div>
+    </div>
+    <div class="chart-box">
+      <img src="charts/06_hours_income.png" alt="Hours per Week by Income">
+      <div class="caption">Higher earners work more hours on average. The &gt;$50K group shows a wider spread.</div>
+    </div>
+  </div>
+
+  <!-- 7. Work Class & Race -->
+  <h2 id="sec-workclass">7. Work Class &amp; Race</h2>
+  <div class="chart-grid">
+    <div class="chart-box">
+      <img src="charts/07_workclass.png" alt="Work Class Distribution">
+      <div class="caption">Private sector dominates &mdash; over 22,000 individuals. Self-employed and government are smaller groups.</div>
+    </div>
+    <div class="chart-box">
+      <img src="charts/08_race_income.png" alt="Race vs Income Rate">
+      <div class="caption">Asian-Pac-Islander and White groups show the highest &gt;$50K rates in this dataset.</div>
+    </div>
+  </div>
+
+  <!-- 8. Key Insights -->
+  <h2 id="sec-insights">8. Key Insights</h2>
+  <ul class="insight-list">
+    <li><strong>Education is the strongest predictor.</strong> Individuals with Doctorate or Prof-school degrees earn &gt;$50K at far higher rates than those with only a high school diploma.</li>
+    <li><strong>Only 1 in 4 people earn &gt;$50K.</strong> The dataset is imbalanced (75% &le;$50K), which is important to account for in any predictive modelling.</li>
+    <li><strong>Occupation matters significantly.</strong> Exec-managerial and Prof-specialty roles consistently appear in the top income bracket.</li>
+    <li><strong>Age is positively correlated with income.</strong> The higher-earning group peaks around ages 40&ndash;50, suggesting experience and seniority play a role.</li>
+    <li><strong>Gender gap is visible.</strong> Males in this dataset earn &gt;$50K at roughly double the rate of females &mdash; a reflection of historical census data from the 1990s.</li>
+    <li><strong>Most people work exactly 40 hours/week.</strong> Higher earners show a wider distribution, with more individuals working 50+ hours.</li>
+    <li><strong>Private sector is dominant.</strong> Over 73% of individuals work in the private sector.</li>
+    <li><strong>Missing data was concentrated in 3 columns</strong> (workclass, occupation, native.country), all encoded as "?" in the original dataset. 2,399 rows (7.4%) were removed.</li>
+  </ul>
+
+  <!-- AI Assist Section -->
+  <h2 id="sec-ai">AI Assist</h2>
+
+  <div class="ai-wrap">
+    <div class="ai-header">
+      <div class="ai-header-icon">&#10024;</div>
+      <div>
+        <div class="ai-header-title">Ask about this dataset</div>
+        <div class="ai-header-sub">Powered by Groq &mdash; enter your API key to start chatting</div>
+      </div>
+    </div>
+
+    <!-- API key row -->
+    <div class="ai-key-row">
+      <label for="groq-key">Groq API Key</label>
+      <input id="groq-key" class="ai-key-input" type="password" placeholder="gsk_..." autocomplete="off">
+      <button class="ai-key-toggle" id="groq-key-toggle">Show</button>
+    </div>
+
+    <!-- Suggested questions -->
+    <div class="ai-suggestions">
+      <span class="ai-suggestion-chip" data-q="What are the strongest predictors of earning above $50K?">Strongest predictors?</span>
+      <span class="ai-suggestion-chip" data-q="How does education level affect income in this dataset?">Education vs income?</span>
+      <span class="ai-suggestion-chip" data-q="Why is the dataset imbalanced and how does that affect analysis?">Class imbalance?</span>
+      <span class="ai-suggestion-chip" data-q="Which occupation has the highest rate of earning above $50K?">Top occupation?</span>
+      <span class="ai-suggestion-chip" data-q="Summarise the key findings of this analysis in 5 bullet points.">Summarise findings</span>
+      <span class="ai-suggestion-chip" data-q="What machine learning models would work best for this classification task?">Best ML models?</span>
+    </div>
+
+    <!-- Messages -->
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-msg system-msg">Enter your Groq API key above and ask anything about the Census Income dataset.</div>
+    </div>
+    <div class="ai-typing" id="ai-typing">
+      <span></span><span></span><span></span>
+    </div>
+
+    <!-- Input -->
+    <div class="ai-input-row">
+      <textarea class="ai-textarea" id="ai-input" rows="1" placeholder="Ask a question about the data or analysis…"></textarea>
+      <button class="ai-send-btn" id="ai-send">Send</button>
+    </div>
+
+    <div class="ai-footer-note">Your API key is never stored or sent anywhere except directly to api.groq.com from your browser.</div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">Made with IBM Bob</div>
+
+    </div><!-- end .main-content -->
+
+    <!-- ── Right Panel ──────────────────────────────────────────────────── -->
+    <aside class="right-panel">
+
+      <!-- Student Details card -->
+      <div class="rp-card">
+        <div class="rp-card-head">Student Details</div>
+        <div class="rp-card-body">
+          <div class="rp-row">
+            <span class="rp-label">Name</span>
+            <span class="rp-value">Ayush C Bhandary</span>
+          </div>
+          <div class="rp-row">
+            <span class="rp-label">Roll No.</span>
+            <span class="rp-value">26250122</span>
+          </div>
+          <div class="rp-row">
+            <span class="rp-label">Branch</span>
+            <span class="rp-value">MCA</span>
+          </div>
+          <div class="rp-row">
+            <span class="rp-label">Year</span>
+            <span class="rp-value">1st Year</span>
+          </div>
+          <div class="rp-row">
+            <span class="rp-label">College</span>
+            <span class="rp-value">St. Aloysius Deemed to be University, Mangalore (AIMIT)</span>
+          </div>
+          <div class="rp-row">
+            <span class="rp-label">Date</span>
+            <span class="rp-value">19 / 12 / 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Details card -->
+      <div class="rp-card">
+        <div class="rp-card-head purple">Project Details</div>
+        <div class="rp-card-body">
+          <div class="rp-row">
+            <span class="rp-label">Title</span>
+            <span class="rp-value">Census Income: What Predicts Earning Above&nbsp;$50K?</span>
+          </div>
+          <div class="rp-row">
+            <span class="rp-label">Description</span>
+            <span class="rp-value">Analysis of the UCI Adult Census Income dataset to predict whether an individual earns more than $50K/year using demographic and employment features.</span>
+          </div>
+          <div class="rp-row">
+            <span class="rp-label">Data Source</span>
+            <span class="rp-value">UCI Machine Learning Repository</span>
+          </div>
+          <div class="rp-row">
+            <span class="rp-label">Data Source Link</span>
+            <span class="rp-value"><a href="https://archive.ics.uci.edu/ml/datasets/adult" target="_blank">archive.ics.uci.edu/ml/datasets/adult</a></span>
+          </div>
+        </div>
+      </div>
+
+    </aside><!-- end .right-panel -->
+
+  </div><!-- end .layout-wrap -->
+
+</div><!-- end .page -->
+<script>
+(function () {
+  // ── Context about the dataset injected as system prompt ──────────────────
+  var SYSTEM_PROMPT = [
+    "You are an AI assistant embedded in a data analysis report about the UCI Adult Census Income dataset.",
+    "The dataset has 32,561 raw records (30,162 after cleaning), 15 columns (6 numerical, 8 categorical, 1 target).",
+    "The target variable is binary income: <=50K (75.1%) or >50K (24.9%) — the dataset is imbalanced.",
+    "Key numerical columns: age (mean 38.4, range 17-90), education.num (scale 1-16, mean 10.1), hours.per.week (mean 40.9), capital.gain, capital.loss, fnlwgt.",
+    "Key categorical columns: workclass, education, marital.status, occupation, relationship, race, sex, native.country.",
+    "Strongest predictors of >$50K: marital.status (Cramer's V 0.45), relationship (0.45), education (0.37), occupation (0.35).",
+    "Missing values were encoded as '?' in workclass (1,836), occupation (1,843), native.country (583). 23 duplicates were removed.",
+    "The report covers: data cleaning, distribution analysis, correlation analysis (Pearson r and Cramer's V), descriptive statistics, and visualisations.",
+    "Answer questions concisely and accurately based on this analysis. If asked about something not in the dataset, say so clearly.",
+    "Format your answers with bullet points or short paragraphs. Keep responses focused and analytical."
+  ].join(" ");
+
+  var history = [];
+  var messagesEl = document.getElementById("ai-messages");
+  var typingEl   = document.getElementById("ai-typing");
+  var inputEl    = document.getElementById("ai-input");
+  var sendBtn    = document.getElementById("ai-send");
+  var keyEl      = document.getElementById("groq-key");
+  var keyToggle  = document.getElementById("groq-key-toggle");
+
+  // Show/hide API key
+  keyToggle.addEventListener("click", function () {
+    if (keyEl.type === "password") {
+      keyEl.type = "text";
+      keyToggle.textContent = "Hide";
+    } else {
+      keyEl.type = "password";
+      keyToggle.textContent = "Show";
+    }
+  });
+
+  // Suggestion chips
+  document.querySelectorAll(".ai-suggestion-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      inputEl.value = chip.getAttribute("data-q");
+      inputEl.focus();
+    });
+  });
+
+  // Auto-resize textarea
+  inputEl.addEventListener("input", function () {
+    inputEl.style.height = "auto";
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
+  });
+
+  // Send on Enter (Shift+Enter = newline)
+  inputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  sendBtn.addEventListener("click", sendMessage);
+
+  function appendMsg(role, text) {
+    var div = document.createElement("div");
+    div.className = "ai-msg " + role;
+    // Convert **bold** markdown and newlines
+    div.innerHTML = text
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n/g, "<br>");
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return div;
+  }
+
+  function setTyping(show) {
+    typingEl.style.display = show ? "flex" : "none";
+    if (show) messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function sendMessage() {
+    var key = keyEl.value.trim();
+    var text = inputEl.value.trim();
+    if (!text) return;
+    if (!key) {
+      appendMsg("error-msg", "Please enter your Groq API key first.");
+      return;
+    }
+
+    // Add user message to UI and history
+    appendMsg("user", text);
+    history.push({ role: "user", content: text });
+    inputEl.value = "";
+    inputEl.style.height = "auto";
+    sendBtn.disabled = true;
+    setTyping(true);
+
+    // Build messages array for API
+    var messages = [{ role: "system", content: SYSTEM_PROMPT }].concat(history);
+
+    fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + key
+      },
+      body: JSON.stringify({
+        model: "llama3-8b-8192",
+        messages: messages,
+        temperature: 0.5,
+        max_tokens: 800
+      })
+    })
+    .then(function (res) { return res.json(); })
+    .then(function (data) {
+      setTyping(false);
+      sendBtn.disabled = false;
+      if (data.error) {
+        appendMsg("error-msg", "Groq error: " + data.error.message);
+        history.pop(); // remove unanswered user msg from history
+        return;
+      }
+      var reply = data.choices[0].message.content;
+      history.push({ role: "assistant", content: reply });
+      appendMsg("assistant", reply);
+    })
+    .catch(function (err) {
+      setTyping(false);
+      sendBtn.disabled = false;
+      appendMsg("error-msg", "Network error: " + err.message + ". Check your API key and internet connection.");
+      history.pop();
+    });
+  }
+})();
+</script>
+</body>
+</html>
